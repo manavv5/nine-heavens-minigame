@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta
+      name="description"
+      content="Nine Heavens: Trial of the Cloud Gate — an ancient Chinese mythological arcade mini-game built for Cloud9 x JetBrains Sky's The Limit Hackathon (Category 3: Event Mini Game)."
+    />
+    <title>Nine Heavens: Trial of the Cloud Gate | 九天云门试炼</title>
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="viewport">
+      <canvas id="game-canvas" aria-label="Nine Heavens gameplay arena"></canvas>
+
+      <!-- Minimal HUD (shown while playing or paused) -->
+      <header id="hud" class="hud hidden" aria-live="polite">
+        <div class="hud-cluster hud-left">
+          <div class="hud-pill">
+            <span class="hud-label">SCORE</span>
+            <span id="hud-score" class="hud-value">0</span>
+          </div>
+          <div class="hud-pill">
+            <span class="hud-label">COMBO</span>
+            <span id="hud-combo" class="hud-value accent-gold">x1.00</span>
+          </div>
+          <div id="hud-flames-pill" class="hud-pill">
+            <span class="hud-label">FLAMES</span>
+            <span id="hud-flames" class="flames-row" aria-label="Remaining Jade Flames"></span>
+          </div>
+        </div>
+
+        <div class="hud-cluster hud-center">
+          <div class="timer-plate">
+            <span id="hud-mode-badge" class="timer-sub">CLOUD GATE</span>
+            <span id="hud-timer" class="timer-value">60</span>
+          </div>
+          <div id="dragon-banner" class="dragon-banner hidden">
+            <span>青龙</span> AZURE SKY DRAGON — DEFLECT ITS PEARLS!
+          </div>
+        </div>
+
+        <div class="hud-cluster hud-right">
+          <button id="btn-mute" class="icon-btn" title="Toggle Audio (M)" aria-label="Toggle Audio">
+            <span id="mute-icon">🔊</span>
+          </button>
+          <button id="btn-pause" class="icon-btn" title="Pause (P / Esc)" aria-label="Pause Game">
+            ⏸
+          </button>
+        </div>
+      </header>
+
+      <!-- Bottom action bar (Qi Gale trigger & quick control cues) -->
+      <div id="action-bar" class="action-bar hidden">
+        <div class="control-chips">
+          <span><kbd>MOUSE</kbd> / <kbd>A</kbd><kbd>D</kbd> Aim</span>
+          <span><kbd>LMB</kbd> / <kbd>SPACE</kbd> Slash &amp; Deflect</span>
+          <span><kbd>RMB</kbd> / <kbd>SHIFT</kbd> Cloud Step</span>
+        </div>
+        <button id="btn-gale" class="gale-btn" disabled>
+          <span class="gale-fill" id="gale-fill"></span>
+          <span class="gale-text">
+            <strong>九天 GALE</strong>
+            <small id="gale-status">20% QI (Q / E)</small>
+          </span>
+        </button>
+      </div>
+
+      <!-- Title / Attract Mode Overlay -->
+      <section id="overlay-title" class="overlay overlay-title">
+        <div class="title-card">
+          <div class="title-seal">九天</div>
+          <p class="eyebrow">CLOUD9 × JETBRAINS · EVENT MINI-GAME</p>
+          <h1 class="hero-title">Nine Heavens</h1>
+          <p class="hero-subtitle">Trial of the Cloud Gate</p>
+          <p class="hero-desc">
+            Guard the Jade Lantern atop the Sky Altar. Deflect bronze seals back to lock the gates,
+            claim Tempest Talismans, and return the Azure Dragon’s fire pearls.
+          </p>
+
+          <div class="mode-switch" role="group" aria-label="Select game mode">
+            <button id="mode-trial" class="mode-btn active" data-mode="trial">
+              <strong>60s Cloud Gate</strong>
+              <small>Booth Score Attack</small>
+            </button>
+            <button id="mode-endless" class="mode-btn" data-mode="endless">
+              <strong>Endless Ascension</strong>
+              <small>High-Score Survival</small>
+            </button>
+          </div>
+
+          <div class="cta-row">
+            <button id="btn-play" class="btn-primary">
+              ENTER THE TRIAL
+              <span class="btn-hint">Space / Enter</span>
+            </button>
+          </div>
+
+          <div class="secondary-row">
+            <button id="btn-open-board" class="btn-ghost">🏆 Leaderboard</button>
+            <button id="btn-open-guide" class="btn-ghost">📜 How to Play</button>
+            <button id="btn-open-settings" class="btn-ghost">⚙ Settings</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pause Overlay -->
+      <section id="overlay-pause" class="overlay hidden">
+        <div class="panel-card compact">
+          <p class="eyebrow">TRIAL SUSPENDED</p>
+          <h2 class="panel-title">Paused</h2>
+          <div class="stack-btns">
+            <button id="btn-resume" class="btn-primary">Resume Trial</button>
+            <button id="btn-restart-pause" class="btn-ghost">Restart Round</button>
+            <button id="btn-quit-pause" class="btn-ghost">Return to Gate</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- End / Results Overlay -->
+      <section id="overlay-results" class="overlay hidden">
+        <div class="panel-card results-card">
+          <div class="results-top">
+            <div>
+              <p id="res-eyebrow" class="eyebrow">TRIAL COMPLETE</p>
+              <h2 id="res-heading" class="panel-title">Celestial Victory</h2>
+              <p id="res-score-line" class="big-score">0</p>
+            </div>
+            <div class="rank-seal" id="res-rank-seal">
+              <span id="res-rank-hanzi" class="rank-hanzi">云徒</span>
+              <span id="res-rank-code" class="rank-code">C</span>
+              <span id="res-rank-title" class="rank-title">Cloud Initiate</span>
+            </div>
+          </div>
+
+          <div id="res-telemetry" class="telemetry-grid">
+            <div class="stat-box"><span>MAX COMBO</span><strong id="st-combo">0</strong></div>
+            <div class="stat-box"><span>AVG REACTION</span><strong id="st-reaction">—</strong></div>
+            <div class="stat-box"><span>ACCURACY</span><strong id="st-accuracy">0%</strong></div>
+            <div class="stat-box"><span>PERFECT DEFLECTS</span><strong id="st-perfect">0</strong></div>
+            <div class="stat-box"><span>GATES SEALED</span><strong id="st-gates">0</strong></div>
+            <div class="stat-box"><span>EST. APM</span><strong id="st-apm">0</strong></div>
+          </div>
+
+          <form id="tag-form" class="tag-form">
+            <label for="player-tag">Arcade Tag (Booth Leaderboard)</label>
+            <div class="tag-row">
+              <input
+                id="player-tag"
+                type="text"
+                maxlength="4"
+                placeholder="CLD"
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <button type="submit" id="btn-save-score" class="btn-primary btn-sm">Save Score</button>
+            </div>
+            <p id="save-feedback" class="save-feedback"></p>
+          </form>
+
+          <div class="cta-row">
+            <button id="btn-play-again" class="btn-primary">Play Again</button>
+            <button id="btn-res-board" class="btn-ghost">🏆 Leaderboard</button>
+            <button id="btn-res-home" class="btn-ghost">Title</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Leaderboard Modal -->
+      <section id="overlay-board" class="overlay hidden">
+        <div class="panel-card wide">
+          <div class="modal-header">
+            <div>
+              <p class="eyebrow">BOOTH HALL OF FAME</p>
+              <h2 class="panel-title">Leaderboard</h2>
+            </div>
+            <button class="icon-btn" data-close="overlay-board" aria-label="Close">✕</button>
+          </div>
+
+          <div class="tab-row">
+            <button id="tab-trial" class="tab-btn active" data-board="trial">60s Cloud Gate</button>
+            <button id="tab-endless" class="tab-btn" data-board="endless">Endless Ascension</button>
+          </div>
+
+          <div class="table-wrap">
+            <table class="board-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>TAG</th>
+                  <th>SCORE</th>
+                  <th>RANK</th>
+                  <th>COMBO</th>
+                  <th>REACT</th>
+                  <th>ACC</th>
+                </tr>
+              </thead>
+              <tbody id="board-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="modal-footer">
+            <button id="btn-export-csv" class="btn-ghost btn-sm">Export CSV</button>
+            <button class="btn-primary btn-sm" data-close="overlay-board">Done</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- How to Play Modal -->
+      <section id="overlay-guide" class="overlay hidden">
+        <div class="panel-card wide">
+          <div class="modal-header">
+            <div>
+              <p class="eyebrow">SENTINEL MANUAL</p>
+              <h2 class="panel-title">How to Play</h2>
+            </div>
+            <button class="icon-btn" data-close="overlay-guide" aria-label="Close">✕</button>
+          </div>
+
+          <div class="guide-grid">
+            <div class="guide-item">
+              <span class="guide-icon ember">◆</span>
+              <div>
+                <strong>Cinnabar Ember</strong>
+                <p>Swift fire spirit. Slash inside the dashed gold ring for a <b>Perfect Deflect</b> (+Qi &amp; lightning return).</p>
+              </div>
+            </div>
+            <div class="guide-item">
+              <span class="guide-icon seal">令</span>
+              <div>
+                <strong>Bronze Seal</strong>
+                <p>Telegraphed along a golden sightline. Deflect it back to <b>Seal its Gate</b> for 7s (+300 pts).</p>
+              </div>
+            </div>
+            <div class="guide-item">
+              <span class="guide-icon wraith">煞</span>
+              <div>
+                <strong>Ink Wraith</strong>
+                <p>Armored spirit taking 2 slashes — or shatter it instantly with a <b>Perfect Deflect</b>.</p>
+              </div>
+            </div>
+            <div class="guide-item">
+              <span class="guide-icon talisman">福</span>
+              <div>
+                <strong>Tempest Talisman</strong>
+                <p>Slash or dash through it to restore <b>+1 Jade Flame</b>, slow time briefly, and gain +22 Qi.</p>
+              </div>
+            </div>
+            <div class="guide-item">
+              <span class="guide-icon pearl">珠</span>
+              <div>
+                <strong>Sky Dragon Pearl</strong>
+                <p>Final 15s boss! Deflect the Azure Dragon’s Fire Pearls back into its head to subdue it (+1500).</p>
+              </div>
+            </div>
+            <div class="guide-item">
+              <span class="guide-icon gale">九</span>
+              <div>
+                <strong>Nine-Heaven Gale</strong>
+                <p>At 100% Qi press <b>Q / E / F</b> (or tap the button) to unleash a full-arena dragon shockwave!</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <span class="muted-note">Supports Mouse, Keyboard, and Touch Kiosks</span>
+            <button class="btn-primary btn-sm" data-close="overlay-guide">Ready</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Settings Modal -->
+      <section id="overlay-settings" class="overlay hidden">
+        <div class="panel-card compact">
+          <div class="modal-header">
+            <div>
+              <p class="eyebrow">BOOTH &amp; ACCESSIBILITY</p>
+              <h2 class="panel-title">Settings</h2>
+            </div>
+            <button class="icon-btn" data-close="overlay-settings" aria-label="Close">✕</button>
+          </div>
+
+          <div class="toggle-list">
+            <label class="toggle-item">
+              <span>Pentatonic Audio &amp; SFX</span>
+              <input id="opt-audio" type="checkbox" checked />
+            </label>
+            <label class="toggle-item">
+              <span>Screen Shake on Impacts</span>
+              <input id="opt-shake" type="checkbox" checked />
+            </label>
+            <label class="toggle-item">
+              <span>Reduced Motion</span>
+              <input id="opt-motion" type="checkbox" />
+            </label>
+            <label class="toggle-item">
+              <span>Show Post-Round Esports Telemetry</span>
+              <input id="opt-telemetry" type="checkbox" checked />
+            </label>
+          </div>
+
+          <div class="divider"></div>
+          <div class="danger-row">
+            <button id="btn-clear-board" class="btn-danger btn-sm">Clear Leaderboard</button>
+            <button class="btn-primary btn-sm" data-close="overlay-settings">Save</button>
+          </div>
+        </div>
+      </section>
+
+      <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+    </main>
+
+    <script type="module" src="src/main.js"></script>
+  </body>
+</html>

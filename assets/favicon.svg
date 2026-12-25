@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#071521"/>
+      <stop offset="100%" stop-color="#174457"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffe9a8"/>
+      <stop offset="100%" stop-color="#c99335"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#bg)"/>
+  <circle cx="64" cy="64" r="46" fill="none" stroke="url(#gold)" stroke-width="5"/>
+  <circle cx="64" cy="64" r="34" fill="none" stroke="#4ad6b8" stroke-width="3" stroke-dasharray="10 8"/>
+  <rect x="42" y="42" width="44" height="44" rx="10" fill="#a82c20" stroke="#ffe9a8" stroke-width="3"/>
+  <text x="64" y="72" text-anchor="middle" font-family="Georgia, serif" font-weight="800" font-size="24" fill="#ffe9a8">九</text>
+</svg>

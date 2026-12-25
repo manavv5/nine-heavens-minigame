@@ -1,0 +1,23 @@
+{
+  "name": "nine-heavens-trial-of-the-cloud-gate",
+  "version": "1.0.0",
+  "description": "Nine Heavens: Trial of the Cloud Gate — an ancient Chinese mythological arcade mini-game built for Cloud9 x JetBrains Sky's The Limit Hackathon (Category 3: Event Mini Game).",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "check": "node scripts/check.mjs"
+  },
+  "keywords": [
+    "game",
+    "html5-canvas",
+    "mythology",
+    "chinese-mythology",
+    "arcade",
+    "mini-game",
+    "cloud9",
+    "jetbrains",
+    "hackathon"
+  ],
+  "license": "MIT"
+}

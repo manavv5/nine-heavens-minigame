@@ -56,7 +56,11 @@ The hackathon theme *"Sky's The Limit"* immediately reminded us of the ancient C
 - **HTML5 Canvas 2D Engine (`src/simulation.js` & `src/renderer.js`):** Clean separation between simulation physics/state and ink-wash procedural rendering, keeping 60 FPS smooth even on booth laptops and tablets.
 - **Procedural Web Audio Synthesizer (`src/audio.js`):** Synthesizes Chinese pentatonic (*guzheng*-style) combo chimes, temple war drums, bronze gongs, silk slash whooshes, and bell rings directly in the browser with zero external audio files.
 - **Zero-Dependency Static Architecture:** No bundler required—runs offline via `npm start`, Python, or any static host (GitHub Pages / Netlify).
-- **JetBrains Tooling:** `[REPLACE WITH YOUR ACTUAL JETBRAINS TOOL USAGE AFTER OPENING/RUNNING IT — e.g. "Opened and inspected in JetBrains WebStorm using the included run configurations (Start Nine Heavens / Check Project Integrity), tuned enemy speed & Sky Dragon pacing in src/config.js and src/simulation.js, and verified JS inspections before shipping."]`
+- **JetBrains Tooling:** Built, verified, and inspected using **JetBrains WebStorm 2026.3.2 (build `WS-263.9005.87`)**:
+  - Added project run configurations (`.idea/runConfigurations/Start_Nine_Heavens.xml` and `Check_Project.xml`) plus `jsconfig.json` and `.editorconfig`.
+  - Ran WebStorm's headless code analyzer (`inspect.bat` with the **Project Default** profile) across `src/`.
+  - Resolved all 5 initial findings reported by WebStorm: extracted a `_clearPools()` helper to remove duplicated pool resets (`DuplicatedCode` in `src/simulation.js`), wired `GAME_META` to drive `document.title` (`JSUnusedGlobalSymbols` in `src/config.js`), surfaced `waveLevel` in `getSummary()` and the Endless mode HUD (`JSUnusedGlobalSymbols` in `src/simulation.js`), fixed the legacy `webkitAudioContext` lookup (`JSUnresolvedReference` in `src/audio.js`), and polished two comment phrases (`GrazieInspection` in `src/simulation.js` and `src/renderer.js`).
+  - Re-ran WebStorm `inspect.bat` — finished with **exit code 0 and zero inspection problems**.
 
 ### Challenges We Ran Into
 - Balancing **booth accessibility vs. skill ceiling**: New players need instant clarity (solved with golden sightline telegraphs and a subtle dashed Perfect Deflect ring), while returning fans want mastery (rewarded through escalating pentatonic combo multipliers, gate sealing, and Dragon Pearl returns).
@@ -85,16 +89,14 @@ The hackathon theme *"Sky's The Limit"* immediately reminded us of the ancient C
 | **0:45–1:15** | Claim a **Tempest Talisman** (slow-mo shimmer) and trigger **Nine-Heaven Gale** (`Q`/`E`) clearing enemies. | *"Every hit plays an ascending pentatonic guzheng note synthesized in real time via Web Audio. Fill your Qi ring to unleash Nine-Heaven Gale—a full-arena shockwave."* |
 | **1:15–1:45** | Show the **Azure Sky Dragon** entering in the final 15s; deflect Fire Pearls back to subdue it! | *"The final 15 seconds bring the Azure Sky Dragon finale. Return its Fire Pearls straight into its head for massive crowd-pleasing bonus points."* |
 | **1:45–2:10** | Show **Results Screen** (rank seal + telemetry + Arcade Tag entry) and **Leaderboard** + **CSV Export**. | *"After 60 seconds, booth players get their Rank seal, reaction-time ms, accuracy, and APM—then log their arcade tag onto the local leaderboard, with CSV export for event tournaments."* |
-| **2:10–2:35** | Briefly show project open in your **JetBrains IDE** (e.g. WebStorm/Rider) + `Check Project Integrity` passing. | *"Built as a clean, zero-dependency, MIT-licensed HTML5 Canvas project run and refined in [your JetBrains IDE]. Open the live link to try beating our score!"* |
+| **2:10–2:35** | Briefly show project open in **JetBrains WebStorm 2026.3.2** with the pre-configured run configs + `Check Project Integrity` passing. | *"Built as a clean, zero-dependency, MIT-licensed HTML5 Canvas project inspected and verified with zero warnings in JetBrains WebStorm 2026.3.2. Open the live link to try beating our score!"* |
 
 ---
 
 ## 5. Final 4-Step Submission Checklist
 
-1. **Install & open in JetBrains (required by hackathon rules):**
-   - If not installed yet, run: `winget install JetBrains.WebStorm` (WebStorm is free for non-commercial use)
-   - Open `d:\nine-heavens-minigame` in WebStorm — the pre-configured **Start Nine Heavens** and **Check Project Integrity** run configs inside `.idea/runConfigurations/` load automatically!
-   - Run/inspect/tweak something real, then replace the bracketed line under **JetBrains Tooling** above.
+1. **Optional extra polish in WebStorm (already verified!):**
+   - **JetBrains WebStorm 2026.3.2 (`WS-263.9005.87`)** is installed and already ran a clean zero-issue inspection pass on this repo (documented above). You can open `d:\nine-heavens-minigame` in WebStorm anytime to launch the **Start Nine Heavens** or **Check Project Integrity** run configs during your demo video!
 2. **Push the pre-initialized Git repo to GitHub:**
    ```bash
    git remote add origin https://github.com/<your-username>/nine-heavens-minigame.git

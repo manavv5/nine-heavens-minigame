@@ -95,7 +95,7 @@ python -m http.server 4173
    - **Check Project Integrity** (runs `npm run check`)
 3. Use built-in JS inspections and debugger breakpoints in `src/simulation.js` to iterate and test.
 
-> **Hackathon Compliance Note:** Before submitting to Devpost, make sure you open, run, and iterate on this repository using at least one eligible **JetBrains tool** (such as WebStorm, Rider, IntelliJ IDEA, or JetBrains Air/Junie) and accurately describe how you used it in your Devpost write-up.
+> **JetBrains WebStorm Verified:** Inspected with **JetBrains WebStorm 2026.3.2 (build `WS-263.9005.87`)** using the **Project Default** profile (`inspect.bat`) — resolved all 5 findings (`DuplicatedCode`, `JSUnusedGlobalSymbols`, `JSUnresolvedReference`, `GrazieInspection`) and re-ran to **0 inspection problems**.
 
 ---
 

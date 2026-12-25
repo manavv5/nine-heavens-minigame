@@ -57,13 +57,7 @@ export class GameSimulation {
       afterimages: []
     };
 
-    this.entities = [];
-    this.telegraphs = [];
-    this.particles = [];
-    this.popups = [];
-    this.rings = [];
-    this.beams = [];
-    this.inkMarks = [];
+    this._clearPools();
 
     this.gateStates = GATES.map(() => ({
       activeGlow: 0,
@@ -188,13 +182,7 @@ export class GameSimulation {
     this.player.afterimages = [];
     this._syncPlayerPos();
 
-    this.entities = [];
-    this.telegraphs = [];
-    this.particles = [];
-    this.popups = [];
-    this.rings = [];
-    this.beams = [];
-    this.inkMarks = [];
+    this._clearPools();
     this.gateStates.forEach((g) => {
       g.activeGlow = 0;
       g.sealedTimer = 0;
@@ -220,6 +208,16 @@ export class GameSimulation {
     };
 
     this.stats = this._emptyStats();
+  }
+
+  _clearPools() {
+    this.entities = [];
+    this.telegraphs = [];
+    this.particles = [];
+    this.popups = [];
+    this.rings = [];
+    this.beams = [];
+    this.inkMarks = [];
   }
 
   _syncPlayerPos() {
@@ -347,7 +345,7 @@ export class GameSimulation {
       });
     }
 
-    // Dashing through a Tempest Talisman collects it automatically!
+    // Dashing through the Tempest Talisman collects it automatically!
     for (let i = this.entities.length - 1; i >= 0; i--) {
       const e = this.entities[i];
       if (e.type === 'talisman' && dist(p.x, p.y, e.x, e.y) <= e.radius + 36) {
@@ -1108,6 +1106,7 @@ export class GameSimulation {
       maxCombo: this.maxCombo,
       lanternsLeft: this.lanterns,
       elapsed: Math.round(this.elapsed),
+      waveLevel: this.waveLevel,
       avgReactionMs,
       accuracy,
       apm,

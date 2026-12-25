@@ -1,4 +1,4 @@
-import { ARENA, MODES } from './config.js';
+import { ARENA, GAME_META, MODES } from './config.js';
 import { AudioEngine } from './audio.js';
 import { GameRenderer } from './renderer.js';
 import { GameSimulation } from './simulation.js';
@@ -12,6 +12,7 @@ import {
 } from './storage.js';
 
 const canvas = document.getElementById('game-canvas');
+document.title = `${GAME_META.title}: ${GAME_META.subtitle} | ${GAME_META.chineseTitle}`;
 const renderer = new GameRenderer(canvas);
 const audio = new AudioEngine();
 const settings = loadSettings();
@@ -491,6 +492,7 @@ function updateHUD() {
   });
 
   if (MODES[sim.modeId].endless) {
+    el.hudModeBadge.textContent = `ENDLESS · WAVE ${sim.waveLevel}`;
     el.hudTimer.textContent = `${Math.floor(sim.elapsed)}s`;
     el.hudTimer.classList.remove('urgent');
   } else {

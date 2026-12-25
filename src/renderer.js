@@ -72,7 +72,7 @@ export class GameRenderer {
     ctx.translate(this.offsetX + shakeX, this.offsetY + shakeY);
     ctx.scale(this.scale, this.scale);
 
-    // Slow-mo blessing halo tint
+    // Slow-motion blessing halo tint
     if (sim.slowMoTimer > 0) {
       const grad = ctx.createRadialGradient(
         ARENA.center,
